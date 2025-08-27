@@ -1,0 +1,80 @@
+# 遗留系统配置文件
+# 这里使用H2内存数据库来简化演示，实际遗留系统通常使用MySQL、Oracle等
+
+server:
+  port: 8080
+  servlet:
+    context-path: /legacy-system
+
+spring:
+  application:
+    name: wiseconsult-legacy-system
+  
+  # 数据库配置 - 使用H2内存数据库演示
+  datasource:
+    url: jdbc:h2:mem:legacy_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: create-drop # 演示环境使用，生产环境应该使用validate
+    show-sql: true # 显示SQL语句，便于学习
+    properties:
+      hibernate:
+        format_sql: true # 格式化SQL语句
+        dialect: org.hibernate.dialect.H2Dialect
+  
+  # H2控制台配置（用于查看数据）
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+
+# 日志配置
+logging:
+  level:
+    com.wiseconsult.legacy: DEBUG # 显示详细的业务日志
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG # 显示SQL语句
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE # 显示SQL参数
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 应用特定配置
+app:
+  name: WiseConsult遗留系统
+  version: 1.0.0
+  description: 传统三层架构演示系统
+  
+  # 业务配置（硬编码在配置文件中，这是遗留系统的常见做法）
+  business:
+    # 订单配置
+    order:
+      max-items-per-order: 20
+      max-quantity-per-item: 99
+      free-shipping-threshold: 99.00
+      
+    # 库存配置
+    inventory:
+      low-stock-threshold: 10
+      
+    # 用户配置
+    user:
+      vip-discount-rate: 0.9
+      bulk-discount-threshold: 5
+      bulk-discount-rate: 0.95
+
+# Actuator监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

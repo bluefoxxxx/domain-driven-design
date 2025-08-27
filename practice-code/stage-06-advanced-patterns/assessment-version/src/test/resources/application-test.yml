@@ -1,0 +1,168 @@
+# ======================================================
+# 测试环境专用配置文件
+# ======================================================
+
+spring:
+  application:
+    name: manufacturing-system-test
+  
+  profiles:
+    active: test
+  
+  # 测试数据源配置（使用H2内存数据库）
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+    
+    # 连接池配置（测试环境较小配置）
+    hikari:
+      minimum-idle: 1
+      maximum-pool-size: 5
+      idle-timeout: 30000
+      max-lifetime: 60000
+      connection-timeout: 5000
+      pool-name: TestHikariCP
+
+  # JPA测试配置
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 10
+
+  # Redis测试配置（使用嵌入式Redis）
+  data:
+    redis:
+      host: localhost
+      port: 6370  # 测试专用端口
+      database: 15  # 测试专用数据库
+      timeout: 1000ms
+      
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 1
+          max-wait: 1000ms
+
+  # Kafka测试配置（使用嵌入式Kafka）
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers}
+    
+    producer:
+      bootstrap-servers: ${spring.kafka.bootstrap-servers}
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 1
+      batch-size: 1024
+      buffer-memory: 1048576
+      
+    consumer:
+      bootstrap-servers: ${spring.kafka.bootstrap-servers}
+      group-id: test-manufacturing-system
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+
+# ======================================================
+# 自定义测试配置
+# ======================================================
+
+# Event Sourcing测试配置
+event-sourcing:
+  snapshot:
+    frequency: 5  # 测试环境快照频率更高
+    cleanup-threshold: 2
+    async-creation: false  # 测试环境同步创建快照
+  
+  event-store:
+    batch-size: 10
+    cache-enabled: false  # 测试环境禁用缓存
+    cache-ttl: 30
+
+# CQRS测试配置
+cqrs:
+  command:
+    timeout-seconds: 5
+    retry-attempts: 1
+    async-pool-size: 2
+  
+  query:
+    cache-enabled: false
+    cache-ttl: 30
+    timeout-seconds: 5
+  
+  projection:
+    batch-size: 10
+    retry-attempts: 1
+    delay-between-batches: 10
+
+# Saga测试配置
+saga:
+  execution:
+    timeout-minutes: 2
+    max-retries: 1
+    retry-delay-seconds: 1
+    check-interval-seconds: 5
+  
+  compensation:
+    timeout-minutes: 1
+    max-attempts: 2
+  
+  lock:
+    timeout-seconds: 5
+    retry-interval-ms: 50
+
+# 业务测试配置
+manufacturing:
+  device:
+    maintenance:
+      default-interval-hours: 24
+      advance-notice-hours: 1
+    
+    monitoring:
+      heartbeat-interval-seconds: 5
+      offline-threshold-minutes: 1
+  
+  production:
+    order:
+      default-priority: NORMAL
+      urgent-threshold-hours: 1
+    
+    quality:
+      default-pass-rate-threshold: 90.0
+      critical-defect-threshold: 1
+
+# 测试监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  
+  endpoint:
+    health:
+      show-details: always
+
+# 测试日志配置
+logging:
+  level:
+    com.manufacturing: DEBUG
+    org.springframework.test: INFO
+    org.springframework.kafka.test: WARN
+    org.hibernate.SQL: INFO
+    org.hibernate.type: WARN
+    org.testcontainers: INFO
+  
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

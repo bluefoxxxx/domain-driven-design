@@ -1,0 +1,314 @@
+# ======================================================
+# 智能制造系统 - 应用配置文件
+# ======================================================
+
+spring:
+  application:
+    name: manufacturing-system
+  
+  profiles:
+    active: dev
+  
+  # 数据源配置
+  datasource:
+    # TODO: 配置你的数据库连接信息
+    url: jdbc:postgresql://localhost:5432/manufacturing_db
+    username: ${DB_USERNAME:manufacturing_user}
+    password: ${DB_PASSWORD:manufacturing_pass}
+    driver-class-name: org.postgresql.Driver
+    
+    # HikariCP连接池配置
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      connection-timeout: 20000
+      pool-name: ManufacturingHikariCP
+      
+      # 连接池优化
+      connection-test-query: SELECT 1
+      validation-timeout: 1000
+      leak-detection-threshold: 60000
+  
+  # JPA/Hibernate配置
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate # 使用Flyway管理数据库结构
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+  
+  # Redis配置
+  data:
+    redis:
+      # TODO: 配置你的Redis连接信息
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 2000ms
+      
+      # 连接池配置
+      lettuce:
+        pool:
+          max-active: 50
+          max-idle: 20
+          min-idle: 5
+          max-wait: 2000ms
+  
+  # Kafka配置
+  kafka:
+    # TODO: 配置你的Kafka连接信息
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    
+    # 生产者配置
+    producer:
+      bootstrap-servers: ${spring.kafka.bootstrap-servers}
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      batch-size: 16384
+      linger-ms: 1
+      buffer-memory: 33554432
+      
+      # 事务配置
+      transaction-id-prefix: manufacturing-tx-
+      enable-idempotence: true
+    
+    # 消费者配置
+    consumer:
+      bootstrap-servers: ${spring.kafka.bootstrap-servers}
+      group-id: manufacturing-system
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 100
+      fetch-min-size: 1
+      fetch-max-wait: 500ms
+
+# ======================================================
+# 自定义配置
+# ======================================================
+
+# Event Sourcing配置
+event-sourcing:
+  # 快照配置
+  snapshot:
+    frequency: 50  # 每50个事件创建一次快照
+    cleanup-threshold: 5  # 保留最新5个快照
+    async-creation: true  # 异步创建快照
+  
+  # 事件存储配置
+  event-store:
+    batch-size: 100  # 批量查询事件的大小
+    cache-enabled: true
+    cache-ttl: 300  # 缓存TTL（秒）
+
+# CQRS配置
+cqrs:
+  # 命令处理配置
+  command:
+    timeout-seconds: 30  # 命令超时时间
+    retry-attempts: 3    # 重试次数
+    async-pool-size: 10  # 异步处理线程池大小
+  
+  # 查询配置
+  query:
+    cache-enabled: true
+    cache-ttl: 300      # 查询缓存TTL（秒）
+    timeout-seconds: 15  # 查询超时时间
+  
+  # 投影配置
+  projection:
+    batch-size: 50      # 批量处理事件的大小
+    retry-attempts: 3   # 投影重试次数
+    delay-between-batches: 100  # 批次间延迟（毫秒）
+
+# Saga配置
+saga:
+  # 执行配置
+  execution:
+    timeout-minutes: 30    # Saga超时时间
+    max-retries: 3         # 最大重试次数
+    retry-delay-seconds: 5 # 重试延迟
+    check-interval-seconds: 30  # 超时检查间隔
+  
+  # 补偿配置
+  compensation:
+    timeout-minutes: 15    # 补偿超时时间
+    max-attempts: 5        # 补偿最大尝试次数
+  
+  # 分布式锁配置
+  lock:
+    timeout-seconds: 30    # 锁超时时间
+    retry-interval-ms: 100 # 锁获取重试间隔
+
+# 业务配置
+manufacturing:
+  # 设备配置
+  device:
+    maintenance:
+      default-interval-hours: 168  # 默认维护间隔（7天）
+      advance-notice-hours: 24     # 维护提前通知时间
+    
+    monitoring:
+      heartbeat-interval-seconds: 30  # 心跳检测间隔
+      offline-threshold-minutes: 5    # 离线判定阈值
+  
+  # 生产配置
+  production:
+    order:
+      default-priority: NORMAL
+      urgent-threshold-hours: 24    # 紧急订单阈值
+    
+    quality:
+      default-pass-rate-threshold: 95.0  # 默认合格率阈值
+      critical-defect-threshold: 1       # 严重缺陷阈值
+
+# 监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+    
+    metrics:
+      enabled: true
+  
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    
+    # 自定义指标
+    tags:
+      application: ${spring.application.name}
+      environment: ${spring.profiles.active}
+
+# 日志配置
+logging:
+  level:
+    com.manufacturing: DEBUG
+    org.springframework.kafka: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  
+  file:
+    name: logs/manufacturing-system.log
+    max-size: 10MB
+    max-history: 30
+
+---
+# ======================================================
+# 开发环境配置
+# ======================================================
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # 开发环境数据源
+  datasource:
+    url: jdbc:postgresql://localhost:5432/manufacturing_dev
+    username: dev_user
+    password: dev_pass
+
+  # 开发环境JPA配置
+  jpa:
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+
+# 开发环境监控
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    com.manufacturing: DEBUG
+
+---
+# ======================================================
+# 测试环境配置
+# ======================================================
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  # 测试环境使用H2内存数据库
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+
+  # 测试环境禁用Kafka
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers}
+
+logging:
+  level:
+    root: WARN
+    com.manufacturing: INFO
+
+---
+# ======================================================
+# 生产环境配置
+# ======================================================
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  # 生产环境数据源（使用环境变量）
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+
+# 生产环境监控
+management:
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: WARN
+    com.manufacturing: INFO
+  
+  file:
+    name: /var/log/manufacturing-system.log

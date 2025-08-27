@@ -1,0 +1,254 @@
+# ======================================================
+# 智能制造系统 - Docker Compose 配置
+# ======================================================
+# 
+# TODO: 完善Docker Compose配置
+# 1. 配置PostgreSQL数据库服务
+# 2. 配置Redis缓存服务
+# 3. 配置Kafka消息队列服务
+# 4. 配置监控和管理服务
+# 5. 配置网络和数据卷
+
+version: '3.8'
+
+services:
+  # ======================================================
+  # 数据库服务
+  # ======================================================
+  
+  # PostgreSQL 数据库
+  postgres:
+    image: postgres:15
+    container_name: manufacturing-postgres
+    hostname: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      # TODO: 配置PostgreSQL环境变量
+      POSTGRES_DB: manufacturing_db
+      POSTGRES_USER: manufacturing_user
+      POSTGRES_PASSWORD: manufacturing_pass
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    networks:
+      - manufacturing-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U manufacturing_user -d manufacturing_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ======================================================
+  # 缓存服务
+  # ======================================================
+  
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: manufacturing-redis
+    hostname: redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass manufacturing_redis_pass
+    volumes:
+      - redis_data:/data
+      - ./config/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks:
+      - manufacturing-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "manufacturing_redis_pass", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ======================================================
+  # 消息队列服务
+  # ======================================================
+  
+  # Zookeeper (Kafka依赖)
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: manufacturing-zookeeper
+    hostname: zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_SYNC_LIMIT: 2
+    volumes:
+      - zk_data:/var/lib/zookeeper/data
+      - zk_logs:/var/lib/zookeeper/log
+    networks:
+      - manufacturing-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo 'ruok' | nc localhost 2181"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Kafka 消息队列
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: manufacturing-kafka
+    hostname: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "9101:9101"
+    environment:
+      # TODO: 配置Kafka环境变量
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_JMX_PORT: 9101
+      KAFKA_JMX_HOSTNAME: localhost
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - manufacturing-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server=localhost:9092"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ======================================================
+  # 管理和监控服务
+  # ======================================================
+  
+  # Kafka UI (可选的Kafka管理界面)
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: manufacturing-kafka-ui
+    hostname: kafka-ui
+    depends_on:
+      - kafka
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: manufacturing-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    networks:
+      - manufacturing-network
+    restart: unless-stopped
+
+  # Redis Insight (可选的Redis管理界面)
+  redis-insight:
+    image: redislabs/redisinsight:latest
+    container_name: manufacturing-redis-insight
+    hostname: redis-insight
+    depends_on:
+      - redis
+    ports:
+      - "8001:8001"
+    volumes:
+      - redis_insight_data:/db
+    networks:
+      - manufacturing-network
+    restart: unless-stopped
+
+  # pgAdmin (可选的PostgreSQL管理界面)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: manufacturing-pgadmin
+    hostname: pgadmin
+    depends_on:
+      - postgres
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@manufacturing.local
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - manufacturing-network
+    restart: unless-stopped
+
+  # ======================================================
+  # 应用服务 (可选 - 用于完整部署)
+  # ======================================================
+  
+  # TODO: 添加应用服务配置
+  # manufacturing-app:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: manufacturing-app
+  #   hostname: manufacturing-app
+  #   depends_on:
+  #     - postgres
+  #     - redis
+  #     - kafka
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     SPRING_PROFILES_ACTIVE: docker
+  #     DB_HOST: postgres
+  #     REDIS_HOST: redis
+  #     KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  #   networks:
+  #     - manufacturing-network
+  #   restart: unless-stopped
+
+# ======================================================
+# 网络配置
+# ======================================================
+networks:
+  manufacturing-network:
+    driver: bridge
+    name: manufacturing-network
+
+# ======================================================
+# 数据卷配置
+# ======================================================
+volumes:
+  # 数据库数据
+  postgres_data:
+    driver: local
+    name: manufacturing_postgres_data
+  
+  # 缓存数据
+  redis_data:
+    driver: local
+    name: manufacturing_redis_data
+  
+  # Kafka相关数据
+  kafka_data:
+    driver: local
+    name: manufacturing_kafka_data
+  zk_data:
+    driver: local
+    name: manufacturing_zk_data
+  zk_logs:
+    driver: local
+    name: manufacturing_zk_logs
+  
+  # 管理界面数据
+  redis_insight_data:
+    driver: local
+    name: manufacturing_redis_insight_data
+  pgadmin_data:
+    driver: local
+    name: manufacturing_pgadmin_data

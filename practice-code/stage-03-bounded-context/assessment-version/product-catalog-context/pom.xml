@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    
+    <modelVersion>4.0.0</modelVersion>
+    
+    <!-- 父项目信息 -->
+    <parent>
+        <groupId>com.wiseconsult</groupId>
+        <artifactId>stage03-bounded-context-assessment</artifactId>
+        <version>1.0.0</version>
+    </parent>
+    
+    <!-- 模块信息 -->
+    <artifactId>product-catalog-context</artifactId>
+    <name>产品目录上下文 - 考核版本</name>
+    <description>管理产品信息、分类和搜索的限界上下文 - 考核实现</description>
+    
+    <!-- 依赖 -->
+    <dependencies>
+        <!-- DDD框架依赖 -->
+        <dependency>
+            <groupId>com.ddd</groupId>
+            <artifactId>ddd-framework</artifactId>
+        </dependency>
+        
+        <!-- 共享内核依赖 -->
+        <dependency>
+            <groupId>com.wiseconsult</groupId>
+            <artifactId>shared-kernel</artifactId>
+        </dependency>
+    </dependencies>
+</project>

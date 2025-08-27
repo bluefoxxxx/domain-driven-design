@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.wiseconsult</groupId>
+        <artifactId>progressive-refactoring-assessment</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>refactored-system</artifactId>
+    <packaging>jar</packaging>
+
+    <name>重构后系统 - DDD架构（考核版本）</name>
+    <description>
+        考核任务：将遗留系统重构为DDD架构
+        
+        **TODO: 学员需要完成以下重构任务**
+        
+        1. 聚合根设计 (30分)
+           - 实现Order聚合根，包含完整的业务逻辑
+           - 设计强类型的值对象（OrderId, OrderStatus等）
+           - 建立清晰的聚合边界和不变性约束
+        
+        2. 应用服务层 (20分)
+           - 实现OrderApplicationService，负责用例编排
+           - 建立清晰的事务边界
+           - 实现命令和查询的分离
+        
+        3. 基础设施层 (15分)
+           - 实现Repository接口和JPA实现
+           - 建立数据映射和持久化机制
+           - 实现领域事件发布
+        
+        4. 接口层 (15分)
+           - 重构REST接口，使用DDD应用服务
+           - 实现DTO转换和异常处理
+           - 建立清晰的API边界
+        
+        **设计约束**：
+        - 必须使用充血模型，实体包含业务逻辑
+        - 必须应用依赖倒置原则
+        - 必须实现领域事件机制
+        - 必须保持与遗留系统行为一致性
+    </description>
+
+    <dependencies>
+        <!-- Spring Boot Starter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- 数据库 -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- 测试依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

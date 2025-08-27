@@ -1,0 +1,143 @@
+# 测试环境配置文件
+# 为考核版本提供完整的测试环境配置
+
+# 数据库配置 - 使用H2内存数据库进行测试
+spring:
+  datasource:
+    # 使用H2内存数据库，每个测试独立的数据库实例
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  # JPA配置
+  jpa:
+    # 开发阶段显示SQL便于调试
+    show-sql: true
+    format-sql: true
+    
+    hibernate:
+      # 每次启动时重新创建表结构
+      ddl-auto: create-drop
+      
+    properties:
+      hibernate:
+        # 使用H2方言
+        dialect: org.hibernate.dialect.H2Dialect
+        # 格式化SQL输出
+        format_sql: true
+        # 显示SQL参数
+        generate_statistics: true
+        
+  # H2控制台配置（便于调试）
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# 日志配置
+logging:
+  level:
+    # 应用包日志级别
+    com.wiseconsult.refactored: DEBUG
+    
+    # Hibernate SQL日志
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    
+    # Spring事务日志
+    org.springframework.transaction: DEBUG
+    
+    # Spring测试框架日志
+    org.springframework.test: INFO
+    
+    # 减少其他框架的日志噪音
+    org.springframework.web: WARN
+    org.springframework.boot.autoconfigure: WARN
+    
+  # 日志输出格式
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{50} - %msg%n"
+
+# 应用配置
+application:
+  # 订单业务配置
+  order:
+    # 最大订单金额
+    max-amount: 99999999.99
+    # 批量采购数量阈值
+    bulk-quantity: 10
+    # 高价值订单阈值
+    high-value-threshold: 1000.00
+    
+  # 运费计算配置
+  shipping:
+    # 基础运费
+    base-fee: 10.00
+    # 偏远地区加收
+    remote-area-fee: 20.00
+    # 免运费阈值
+    free-shipping-threshold: 99.00
+    
+  # 折扣配置
+  discount:
+    # VIP用户折扣率
+    vip-discount-rate: 0.1
+    # 批量采购折扣率
+    bulk-discount-rate: 0.15
+    # 特价商品折扣率
+    special-discount-rate: 0.2
+
+# 测试数据配置
+test:
+  # 测试用户配置
+  users:
+    vip-user: "USER001"
+    normal-user: "USER002"
+    invalid-user: "INVALID_USER"
+    
+  # 测试商品配置
+  products:
+    - id: "PROD001"
+      name: "高端商品"
+      price: 2999.00
+      inventory: 100
+      
+    - id: "PROD002" 
+      name: "奢侈品"
+      price: 5999.00
+      inventory: 50
+      
+    - id: "PROD003"
+      name: "特价商品"
+      price: 199.00
+      inventory: 200
+      special-price: true
+      
+  # 测试地址配置
+  addresses:
+    normal: "北京市朝阳区中关村大街1号"
+    remote: "西藏拉萨市城关区北京中路1号"
+    short: "短地址"
+
+# Management配置（监控和健康检查）
+management:
+  endpoints:
+    web:
+      exposure:
+        # 暴露所有端点用于测试验证
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+# 缓存配置（如果使用）
+cache:
+  type: simple
+  
+# 异步处理配置
+async:
+  core-pool-size: 2
+  max-pool-size: 4
+  queue-capacity: 100

@@ -1,0 +1,84 @@
+# WiseConsult应用配置文件
+# 
+# 这里配置应用程序的各种设置参数
+# 学习要点：
+# 1. Spring Boot配置文件的组织结构
+# 2. 不同环境的配置管理
+# 3. 外部化配置的最佳实践
+# 4. 敏感信息的安全处理
+
+server:
+  port: 8080
+  servlet:
+    context-path: /wiseconsult
+
+spring:
+  application:
+    name: wiseconsult
+  
+  # TODO: 配置数据源
+  datasource:
+    # 使用H2内存数据库便于开发和测试
+    url: jdbc:h2:mem:wiseconsult
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  # TODO: 配置JPA
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  
+  # TODO: 配置H2控制台
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  # TODO: 配置Jackson序列化
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+# TODO: 配置日志
+logging:
+  level:
+    com.wiseconsult: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# TODO: 配置管理端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# TODO: 配置应用信息
+info:
+  app:
+    name: WiseConsult
+    description: 企业咨询管理平台
+    version: 1.0.0
+    stage: assessment
+
+# TODO: 配置业务参数
+wiseconsult:
+  task:
+    default-page-size: 20
+    max-page-size: 100
+  security:
+    jwt:
+      secret: wiseconsult-jwt-secret-key
+      expiration: 86400000 # 24小时

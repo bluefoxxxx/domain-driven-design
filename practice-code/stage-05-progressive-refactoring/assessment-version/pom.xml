@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.wiseconsult</groupId>
+    <artifactId>progressive-refactoring-assessment</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>WiseConsult 渐进式重构实践 - 考核版本</name>
+    <description>
+        第五阶段：渐进式重构实践 - 考核版本
+        
+        考核内容：
+        1. 分析遗留系统的设计问题并提出改进方案
+        2. 实现基于DDD的重构后系统
+        3. 设计和实现绞杀者模式的渐进式迁移
+        4. 建设完整的测试安全网
+        5. 实现重构效果的监控和评估
+        
+        学习目标：
+        - 掌握遗留系统分析和重构策略制定
+        - 熟练应用DDD设计原则进行系统重构
+        - 学会使用绞杀者模式进行安全的架构迁移
+        - 建立测试驱动的重构方法论
+        - 具备重构项目的质量保证能力
+    </description>
+
+    <modules>
+        <module>legacy-system</module>
+        <module>refactored-system</module>
+        <module>strangler-pattern</module>
+        <module>test-safety-net</module>
+        <module>monitoring-assessment</module>
+    </modules>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        
+        <!-- Spring Boot版本 -->
+        <spring-boot.version>3.2.0</spring-boot.version>
+        
+        <!-- 测试框架版本 -->
+        <junit.version>5.10.0</junit.version>
+        <mockito.version>5.7.0</mockito.version>
+        <testcontainers.version>1.19.0</testcontainers.version>
+        <archunit.version>1.2.1</archunit.version>
+        
+        <!-- 数据库版本 -->
+        <h2.version>2.2.224</h2.version>
+        <mysql.version>8.0.33</mysql.version>
+        
+        <!-- 监控和分析工具 -->
+        <micrometer.version>1.12.0</micrometer.version>
+        <jacoco.version>0.8.8</jacoco.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+            
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit-junit5</artifactId>
+                <version>${archunit.version}</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                </plugin>
+                
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>${jacoco.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
